@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aurora Loop Express | A-Level Energy &amp; Circular Motion</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=IBM+Plex+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --night: #081324;
+            --panel: #102138;
+            --panel-soft: #162c49;
+            --border: #244066;
+            --ink: #eef6ff;
+            --muted: #93b0cf;
+            --mint: #34d399;
+            --gold: #fbbf24;
+            --crimson: #f43f5e;
+            --cyan: #38bdf8;
+        }
+        html, body {
+            height: 100%;
+            margin: 0;
+            background: var(--night);
+            color: var(--ink);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .font-display { font-family: 'Cinzel', serif; }
+        .font-mono { font-family: 'IBM Plex Mono', monospace; }
+        .math { font-family: 'Times New Roman', Georgia, serif; font-size: 1.08em; }
+        .math i, i.sym { font-style: italic; }
+        sub, sup {
+            font-size: 0.72em;
+            line-height: 0;
+            position: relative;
+            vertical-align: baseline;
+        }
+        sup { top: -0.45em; }
+        sub { bottom: -0.24em; }
+        canvas { display: block; touch-action: none; }
+        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; }
+        input[type=range]::-webkit-slider-runnable-track {
+            height: 6px; border-radius: 999px; background: #26436a;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+            background: var(--gold); border: 2px solid #081324; margin-top: -6px;
+            box-shadow: 0 0 10px rgba(251, 191, 36, 0.55); cursor: pointer;
+        }
+        .mission-btn {
+            border: 1px solid var(--border);
+            background: var(--panel-soft);
+            color: var(--ink);
+            border-radius: 12px;
+            padding: 8px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            text-align: left;
+            transition: all .15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .mission-btn:hover { border-color: var(--mint); background: #1a3557; }
+        .mission-btn.active {
+            border-color: var(--gold);
+            background: linear-gradient(135deg, #be123c, #e11d48);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(225, 29, 72, 0.35);
+        }
+        .energy-track {
+            height: 10px;
+            border-radius: 999px;
+            background: #0a182c;
+            border: 1px solid #223b5e;
+            overflow: hidden;
+        }
+        .energy-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.06s linear;
+        }
+        .modal-backdrop { transition: opacity .2s ease, visibility .2s ease; }
+        .modal-card { transition: transform .2s ease, opacity .2s ease; }
+    </style>
+</head>
+<body class="h-full flex flex-col">
+
+    <header class="shrink-0 border-b border-[#244066] bg-[#0c1a30]/95 backdrop-blur-md px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-[#e11d48] via-[#fbbf24] to-[#10b981] text-[#081324] flex items-center justify-center font-black text-xl shadow-lg shadow-emerald-500/20">
+                ✦
+            </div>
+            <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <h1 class="font-display text-lg sm:text-xl font-black tracking-wide text-white">Aurora Loop Express</h1>
+                    <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">A-Level Energy &amp; Loops</span>
+                </div>
+                <p class="text-xs text-[#93b0cf]">Spring energy, vertical circular motion &amp; snowy braking runway</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+            <div class="px-3 py-1.5 rounded-full bg-amber-400/15 border border-amber-300/40 text-amber-200 text-xs font-mono font-bold">
+                CLEARED: <span id="hud-score">0</span>/3 ★
+            </div>
+            <button type="button" id="btn-music" class="px-3 py-2 rounded-xl text-xs font-bold border border-[#2d4e78] bg-[#142844] hover:bg-[#1c3659] text-slate-200 transition-colors">
+                🎵 Music: OFF
+            </button>
+            <button type="button" id="btn-vectors" class="px-3 py-2 rounded-xl text-xs font-bold border border-[#2d4e78] bg-[#142844] hover:bg-[#1c3659] text-sky-200">
+                Force Vectors: ON
+            </button>
+            <button type="button" id="btn-rules" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-rose-400/60 bg-rose-500/15 text-rose-200 hover:bg-rose-500/25">
+                Game Rules
+            </button>
+            <button type="button" id="btn-notes" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 text-white shadow-sm">
+                Physics Notes
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-1 min-h-0 w-full max-w-7xl mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 overflow-auto">
+        <section class="lg:col-span-8 flex flex-col gap-3 min-h-[420px]">
+            <div class="relative flex-1 min-h-[300px] rounded-3xl border border-[#244066] overflow-hidden shadow-2xl bg-[#071426]">
+                <canvas id="trackCanvas" class="w-full h-full"></canvas>
+
+                <div class="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+                    <div class="flex flex-wrap gap-1.5">
+                        <span class="px-2.5 py-1 rounded-lg bg-[#081324]/80 border border-[#2c4c76] text-[11px] font-mono font-bold text-amber-200">
+                            <i class="sym">E</i><sub>0</sub>: <b id="hud-e0">1536 J</b>
+                        </span>
+                        <span class="px-2.5 py-1 rounded-lg bg-[#081324]/80 border border-[#2c4c76] text-[11px] font-mono font-bold text-sky-200">
+                            <i class="sym">v</i><sub>top</sub>: <b id="hud-vtop">—</b>
+                        </span>
+                        <span class="px-2.5 py-1 rounded-lg bg-[#081324]/80 border border-[#2c4c76] text-[11px] font-mono font-bold text-cyan-200">
+                            <i class="sym">N</i><sub>top</sub>: <b id="hud-ntop">—</b>
+                        </span>
+                        <span class="px-2.5 py-1 rounded-lg bg-[#081324]/80 border border-[#2c4c76] text-[11px] font-mono font-bold text-emerald-300">
+                            <i class="sym">v</i><sub>min</sub> = √(<i class="sym">gR</i>): <b id="hud-vmin">7.0 m s<sup>−1</sup></b>
+                        </span>
+                    </div>
+                    <span id="hud-badge" class="px-3 py-1 rounded-full bg-[#e11d48] text-white text-[11px] font-bold shadow">
+                        Mission I: Starlight Loop
+                    </span>
+                </div>
+
+                <div id="verdict-banner" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold shadow-xl border whitespace-nowrap"></div>
+            </div>
+
+            <!-- Real-time Mechanical Energy Bars -->
+            <div class="rounded-2xl border border-[#244066] bg-[#102138] p-3 grid grid-cols-2 sm:grid-cols-4 gap-3 text-[11px]">
+                <div>
+                    <div class="flex justify-between font-bold mb-1">
+                        <span class="text-amber-300">Elastic <i class="sym">E</i><sub>e</sub></span>
+                        <span id="bar-val-ee" class="font-mono text-slate-300">0 J</span>
+                    </div>
+                    <div class="energy-track"><div id="bar-ee" class="energy-fill bg-amber-400" style="width:100%"></div></div>
+                </div>
+                <div>
+                    <div class="flex justify-between font-bold mb-1">
+                        <span class="text-sky-300">Kinetic <i class="sym">E</i><sub>k</sub></span>
+                        <span id="bar-val-ek" class="font-mono text-slate-300">0 J</span>
+                    </div>
+                    <div class="energy-track"><div id="bar-ek" class="energy-fill bg-sky-400" style="width:0%"></div></div>
+                </div>
+                <div>
+                    <div class="flex justify-between font-bold mb-1">
+                        <span class="text-emerald-300">Potential <i class="sym">E</i><sub>p</sub></span>
+                        <span id="bar-val-ep" class="font-mono text-slate-300">0 J</span>
+                    </div>
+                    <div class="energy-track"><div id="bar-ep" class="energy-fill bg-emerald-400" style="width:0%"></div></div>
+                </div>
+                <div>
+                    <div class="flex justify-between font-bold mb-1">
+                        <span class="text-rose-300">Friction <i class="sym">W</i><sub>f</sub></span>
+                        <span id="bar-val-wf" class="font-mono text-slate-300">0 J</span>
+                    </div>
+                    <div class="energy-track"><div id="bar-wf" class="energy-fill bg-rose-400" style="width:0%"></div></div>
+                </div>
+            </div>
+
+            <!-- Prediction Notebook + Launch Controls -->
+            <div class="rounded-2xl border border-[#244066] bg-[#102138] p-3.5 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+                <div class="md:col-span-7 space-y-1.5">
+                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
+                        Prediction Notebook (Think before you launch)
+                    </div>
+                    <select id="sel-prediction" class="w-full rounded-xl border border-[#2d4e78] bg-[#0a182c] px-3 py-2 text-xs font-semibold text-slate-100">
+                        <option value="none">Choose a physics hypothesis before launching...</option>
+                        <option value="loop-crit">To clear the loop without detaching, E₀ must be at least 2.5 mgR (not just 2 mgR)</option>
+                        <option value="mass-stop">With fixed spring energy Eₑ, a heavier sleigh stops SHORTER on the snowy runway</option>
+                        <option value="min-stop">For a huge loop and short roof, higher snow friction μ is essential to stop in time</option>
+                    </select>
+                </div>
+                <div class="md:col-span-5 flex items-center gap-2">
+                    <button type="button" id="btn-launch" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-rose-600 to-amber-500 hover:from-rose-500 hover:to-amber-400 text-white font-black text-sm shadow-lg shadow-rose-600/25 active:scale-[0.98] transition-transform">
+                        Launch Sleigh!
+                    </button>
+                    <button type="button" id="btn-clear" class="px-4 py-3 rounded-2xl border border-[#2d4e78] bg-[#162c49] hover:bg-[#1e3a5f] font-bold text-xs text-slate-200">
+                        Rewind
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <aside class="lg:col-span-4 flex flex-col gap-3">
+            <div class="rounded-2xl border border-[#244066] bg-[#102138] p-4 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-display text-sm font-black tracking-wide text-amber-200">Festive Missions</h2>
+                    <button type="button" id="btn-reset" class="text-xs font-bold text-rose-300 hover:underline">Reset All</button>
+                </div>
+                <div class="grid grid-cols-1 gap-1.5">
+                    <button type="button" class="mission-btn active" data-mission="0">
+                        <span>I. Starlight Loop (<i class="sym">R</i> = 5.0 m)</span>
+                        <span class="mission-mark font-mono text-xs">○</span>
+                    </button>
+                    <button type="button" class="mission-btn" data-mission="1">
+                        <span>II. Heavy Gift Load (<i class="sym">m</i> = 32 kg)</span>
+                        <span class="mission-mark font-mono text-xs">○</span>
+                    </button>
+                    <button type="button" class="mission-btn" data-mission="2">
+                        <span>III. Short Roof Brake (<i class="sym">R</i> = 6.2 m)</span>
+                        <span class="mission-mark font-mono text-xs">○</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="rounded-2xl border border-[#244066] bg-[#102138] p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-display text-sm font-black tracking-wide text-emerald-300">Launcher &amp; Snow Controls</h2>
+                    <span id="loop-badge" class="text-[11px] font-mono font-bold text-amber-200 bg-[#0a182c] border border-[#2d4e78] px-2 py-0.5 rounded-lg">Loop <i class="sym">R</i> = 5.0 m</span>
+                </div>
+
+                <label class="block text-xs font-bold">
+                    <span class="flex justify-between mb-1"><span>Spring Compression <i class="sym">x</i></span><span id="disp-x" class="font-mono text-amber-300">1.60 m</span></span>
+                    <input type="range" id="in-x" min="0.60" max="3.00" step="0.05" value="1.60">
+                </label>
+
+                <label class="block text-xs font-bold">
+                    <span class="flex justify-between mb-1"><span>Spring Constant <i class="sym">k</i><sub>s</sub></span><span id="disp-ks" class="font-mono text-rose-300">1200 N m<sup>−1</sup></span></span>
+                    <input type="range" id="in-ks" min="600" max="2400" step="50" value="1200">
+                </label>
+
+                <label class="block text-xs font-bold">
+                    <span class="flex justify-between mb-1"><span>Sleigh + Gift Mass <i class="sym">m</i></span><span id="disp-m" class="font-mono text-sky-300">20 kg</span></span>
+                    <input type="range" id="in-m" min="10" max="40" step="2" value="20">
+                </label>
+
+                <label class="block text-xs font-bold">
+                    <span class="flex justify-between mb-1"><span>Snow Friction Coefficient <i class="sym">μ</i></span><span id="disp-mu" class="font-mono text-emerald-300">0.50</span></span>
+                    <input type="range" id="in-mu" min="0.25" max="0.85" step="0.05" value="0.50">
+                </label>
+            </div>
+
+            <div class="rounded-2xl border border-[#244066] bg-[#102138] p-4 space-y-2 text-xs">
+                <div class="font-extrabold uppercase tracking-wider text-sky-300">Reflection Log</div>
+                <p id="reflection-box" class="text-slate-200 leading-relaxed bg-[#0a182c] border border-[#244066] rounded-xl p-3">
+                    Press <b>Launch Sleigh!</b> to test the spring launcher. Watch the normal force arrow <b class="text-cyan-300">N</b> at the top of the wreath loop!
+                </p>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Game Rules Modal -->
+    <div id="modal-rules" class="modal-backdrop fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 opacity-0 pointer-events-none" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+        <div class="modal-card bg-[#102138] border border-[#2e5280] rounded-3xl max-w-xl w-full p-6 space-y-4 scale-95 opacity-0 max-h-[88vh] overflow-y-auto text-slate-100">
+            <div class="flex items-center justify-between">
+                <h2 id="rules-title" class="font-display text-lg font-black text-amber-300">Game Rules &amp; How to Play</h2>
+                <button type="button" id="close-rules" class="w-8 h-8 rounded-full bg-[#1a3354] hover:bg-[#244570] font-bold">✕</button>
+            </div>
+
+            <div class="rounded-2xl bg-rose-500/15 border border-rose-400/35 p-3.5 text-xs leading-relaxed">
+                <strong>Goal:</strong> Launch Santa's sleigh cleanly through the <b>Holly Wreath Loop</b> and brake safely inside the glowing <b>Emerald Target Zone</b> across all <b>3 missions</b>.
+            </div>
+
+            <div class="space-y-2 text-xs leading-relaxed">
+                <div class="font-extrabold uppercase tracking-wider text-emerald-300">Two Conditions to Win Each Mission</div>
+                <ol class="list-decimal pl-5 space-y-1.5 text-slate-200">
+                    <li><strong>Stay on the Loop:</strong> The sleigh must complete the vertical circle without stalling or detaching at the top (<i class="sym">N</i><sub>top</sub> ≥ 0, meaning <i class="sym">v</i><sub>top</sub> ≥ √(<i class="sym">gR</i>)).</li>
+                    <li><strong>Stop Inside the Target Zone:</strong> After exiting onto the snowy braking runway, the sleigh must come to a full stop (<i class="sym">v</i> = 0) between the glowing emerald boundary posts—without stopping short or crashing into the snowbank at 40 m.</li>
+                </ol>
+            </div>
+
+            <div class="space-y-2 text-xs leading-relaxed">
+                <div class="font-extrabold uppercase tracking-wider text-amber-300">How to Play</div>
+                <ol class="list-decimal pl-5 space-y-1.5 text-slate-200">
+                    <li>Pick a mission on the right panel.</li>
+                    <li><em>(Optional)</em> Select a hypothesis in the <strong>Prediction Notebook</strong> before launching.</li>
+                    <li>Adjust spring compression (<i class="sym">x</i>), stiffness (<i class="sym">k</i><sub>s</sub>), sleigh mass (<i class="sym">m</i>), and snow friction (<i class="sym">μ</i>).</li>
+                    <li>Click <strong>Launch Sleigh!</strong> Watch the live energy bars and force vectors as Santa loops upside down and slides to a stop.</li>
+                </ol>
+            </div>
+
+            <div class="rounded-2xl bg-[#0a182c] border border-[#244066] p-3.5 space-y-1.5 text-xs text-slate-200 leading-relaxed">
+                <div class="font-extrabold uppercase tracking-wider text-sky-300">Quick Strategy Tips</div>
+                <p>• The ice rail and wreath loop are frictionless; friction acts only on the snowy runway after the loop.</p>
+                <p>• If Santa detaches near the top of the loop, increase <i class="sym">x</i> or <i class="sym">k</i><sub>s</sub> (or reduce <i class="sym">m</i>).</p>
+                <p>• If Santa clears the loop but always overshoots the Target Zone (Mission III), increase snow friction <i class="sym">μ</i>!</p>
+            </div>
+
+            <div class="text-right pt-1">
+                <button type="button" id="ok-rules" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">Let's Launch!</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Physics Notes Modal -->
+    <div id="modal-notes" class="modal-backdrop fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 opacity-0 pointer-events-none" role="dialog" aria-modal="true" aria-labelledby="notes-title">
+        <div class="modal-card bg-[#102138] border border-[#2e5280] rounded-3xl max-w-xl w-full p-6 space-y-3 scale-95 opacity-0 max-h-[88vh] overflow-y-auto text-slate-100">
+            <div class="flex items-center justify-between">
+                <h2 id="notes-title" class="font-display text-lg font-black text-emerald-300">A-Level Physics Notes &amp; Prompts</h2>
+                <button type="button" id="close-notes" class="w-8 h-8 rounded-full bg-[#1a3354] hover:bg-[#244570] font-bold">✕</button>
+            </div>
+            <ul class="space-y-2.5 text-xs text-slate-200 leading-relaxed list-disc pl-5">
+                <li>
+                    <strong>Elastic Potential Energy:</strong>
+                    <span class="math"><i>E</i><sub>0</sub> = ½<i>k</i><sub>s</sub><i>x</i><sup>2</sup> = ½<i>mv</i><sub>0</sub><sup>2</sup></span>
+                    launches the sleigh along the frictionless ice track (<span class="math"><i>g</i> = 9.81 m s<sup>−2</sup></span>).
+                </li>
+                <li>
+                    <strong>Vertical Circular Motion (Loop Top, <span class="math"><i>h</i> = 2<i>R</i></span>):</strong>
+                    At the apex, both weight and normal force act downward:
+                    <span class="math"><i>N</i><sub>top</sub> + <i>mg</i> = <i>mv</i><sub>top</sub><sup>2</sup> / <i>R</i></span>.
+                    Staying on track requires <span class="math"><i>N</i><sub>top</sub> ≥ 0</span> ⇒ <span class="math"><i>v</i><sub>top</sub> ≥ √(<i>gR</i>)</span>.
+                    By energy conservation, <span class="math"><i>E</i><sub>0</sub> = ½<i>mv</i><sub>top</sub><sup>2</sup> + 2<i>mgR</i> ≥ 2.5<i>mgR</i></span>!
+                </li>
+                <li>
+                    <strong>Snowy Runway Braking:</strong>
+                    Returning to <span class="math"><i>h</i> = 0</span> restores <span class="math"><i>E</i><sub>k</sub> = <i>E</i><sub>0</sub></span>.
+                    Work done against friction <span class="math"><i>W</i><sub>f</sub> = <i>μmgd</i> = <i>E</i><sub>0</sub></span> gives stopping distance:
+                    <span class="math"><i>d</i><sub>stop</sub> = <i>k</i><sub>s</sub><i>x</i><sup>2</sup> / (2<i>μmg</i>)</span>.
+                </li>
+                <li>
+                    <strong>Think #1 (The Hidden Coupling):</strong> Combine <span class="math"><i>E</i><sub>0</sub> ≥ 2.5<i>mgR</i></span> with <span class="math"><i>d</i><sub>stop</sub> = <i>E</i><sub>0</sub> / (<i>μmg</i>)</span>. Notice that <span class="math"><i>m</i></span> and <span class="math"><i>g</i></span> cancel, leaving <span class="math"><i>d</i><sub>min</sub> = 2.5<i>R</i> / <i>μ</i></span>! That is why Mission III requires high <span class="math"><i>μ</i></span>.
+                </li>
+                <li>
+                    <strong>Think #2 (Detachment Angle):</strong> When <span class="math"><i>mgR</i> &lt; <i>E</i><sub>0</sub> &lt; 2.5<i>mgR</i></span>, the sleigh passes halfway up the loop and loses contact (<span class="math"><i>N</i> = 0</span>) at <span class="math">cos <i>θ</i> = ⅔ − 2<i>E</i><sub>0</sub> / (3<i>mgR</i>)</span>, becoming a projectile!
+                </li>
+            </ul>
+            <div class="text-right pt-2">
+                <button type="button" id="ok-notes" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Close Notes</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+const G = 9.81;
+const APPROACH_M = 10.0;
+const RUNWAY_MAX_M = 40.0;
+const SPRING_ANCHOR_X = -3.8;
+const WORLD_MIN_X = -4.2;
+const WORLD_MAX_X = APPROACH_M + RUNWAY_MAX_M + 2.0; // 52 m total span
+
+const MISSIONS = [
+    {
+        name: 'Mission I: Starlight Loop',
+        R: 5.0, targetD: 26.0, targetW: 8.0,
+        ks: 1200, x: 1.60, m: 20, mu: 0.50,
+        hint: 'Watch what happens at the top of the loop with <i class="sym">x</i> = 1.60 m: <i class="sym">E</i><sub>0</sub> &lt; 2.5<i class="sym">mgR</i>, so <i class="sym">N</i> drops to zero! Increase <i class="sym">x</i> gently to clear the loop and stop inside 22–30 m.'
+    },
+    {
+        name: 'Mission II: Heavy Gift Load',
+        R: 5.5, targetD: 30.0, targetW: 8.0,
+        ks: 1400, x: 2.00, m: 32, mu: 0.50,
+        hint: 'Heavy sleigh (<i class="sym">m</i> = 32 kg)! Even though <i class="sym">v</i><sub>min</sub> = √(<i class="sym">gR</i>) does not depend on mass, more mass needs larger spring energy ½<i class="sym">k</i><sub>s</sub><i class="sym">x</i><sup>2</sup> to climb the loop.'
+    },
+    {
+        name: 'Mission III: Short Roof Brake',
+        R: 6.2, targetD: 22.0, targetW: 7.0,
+        ks: 1600, x: 2.05, m: 20, mu: 0.45,
+        hint: 'Check <span class="math"><i>d</i><sub>min</sub> = 2.5<i>R</i> / <i>μ</i></span>! With <i class="sym">R</i> = 6.2 m and <i class="sym">μ</i> = 0.45, any launch fast enough to clear the loop travels at least 34.4 m. Raise snow friction <i class="sym">μ</i>!'
+    }
+];
+
+const state = {
+    missionIdx: 0,
+    ks: 1200,
+    x: 1.60,
+    m: 20,
+    mu: 0.50,
+    showVectors: true,
+    solved: [false, false, false],
+    sleigh: null, // { phase, t, xM, yM, vx, vy, theta, v, angle, N, Ff, E0, Ee, Ek, Ep, Wf, clearedLoop, vTop, nTop, maxH }
+    trail: [],
+    sparkles: [],
+    stars: Array.from({ length: 65 }, () => ({
+        x: Math.random(), y: Math.random() * 0.68, r: 0.7 + Math.random() * 1.5, phase: Math.random() * Math.PI * 2
+    })),
+    snow: Array.from({ length: 55 }, () => ({
+        x: Math.random(), y: Math.random(), r: 1.0 + Math.random() * 2.0, v: 0.04 + Math.random() * 0.08
+    }))
+};
+
+/* --- Festive Music Box (Web Audio API: We Wish You a Merry Christmas) --- */
+const music = {
+    ctx: null,
+    playing: false,
+    timer: null,
+    step: 0,
+    // [Hz, beats] in G major / C major festive celesta tone
+    melody: [
+        [392.00, 1],
+        [523.25, 1], [523.25, 0.5], [587.33, 0.5], [523.25, 0.5], [493.88, 0.5],
+        [440.00, 1], [440.00, 1], [440.00, 1],
+        [587.33, 1], [587.33, 0.5], [659.25, 0.5], [587.33, 0.5], [523.25, 0.5],
+        [493.88, 1], [392.00, 1], [392.00, 1],
+        [659.25, 1], [659.25, 0.5], [698.46, 0.5], [659.25, 0.5], [587.33, 0.5],
+        [523.25, 1], [440.00, 1], [392.00, 0.5], [392.00, 0.5],
+        [440.00, 1], [587.33, 1], [493.88, 1], [523.25, 2],
+        [392.00, 1],
+        [523.25, 1], [523.25, 1], [523.25, 1], [493.88, 2],
+        [493.88, 1], [523.25, 1], [493.88, 1], [440.00, 1], [392.00, 2],
+        [587.33, 1], [659.25, 1], [587.33, 1], [523.25, 1], [783.99, 1], [392.00, 1],
+        [392.00, 0.5], [392.00, 0.5], [440.00, 1], [587.33, 1], [493.88, 1], [523.25, 3]
+    ],
+    ensureCtx() {
+        if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+    },
+    playNote(freq, durSec, vol = 0.09) {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const bell = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        const bellGain = this.ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        bell.type = 'triangle';
+        bell.frequency.setValueAtTime(freq * 2, now);
+        bellGain.gain.setValueAtTime(0.09, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + durSec * 0.94);
+
+        osc.connect(gain);
+        bell.connect(bellGain);
+        bellGain.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        bell.start(now);
+        osc.stop(now + durSec);
+        bell.stop(now + durSec);
+    },
+    playSuccessChime() {
+        if (!this.playing) return;
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            setTimeout(() => this.playNote(f, 0.28, 0.11), i * 75);
+        });
+    },
+    scheduleNext() {
+        if (!this.playing) return;
+        const [freq, beats] = this.melody[this.step];
+        const durMs = beats * 300;
+        this.playNote(freq, durMs / 1000, 0.085);
+        this.step = (this.step + 1) % this.melody.length;
+        this.timer = setTimeout(() => this.scheduleNext(), durMs);
+    },
+    toggle() {
+        this.ensureCtx();
+        this.playing = !this.playing;
+        const btn = document.getElementById('btn-music');
+        if (this.playing) {
+            btn.textContent = '🎵 Music: ON';
+            btn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-400');
+            btn.classList.remove('bg-[#142844]', 'text-slate-200');
+            this.scheduleNext();
+        } else {
+            clearTimeout(this.timer);
+            btn.textContent = '🎵 Music: OFF';
+            btn.classList.remove('bg-emerald-600', 'text-white', 'border-emerald-400');
+            btn.classList.add('bg-[#142844]', 'text-slate-200');
+        }
+    }
+};
+
+const els = {
+    canvas: document.getElementById('trackCanvas'),
+    x: document.getElementById('in-x'),
+    ks: document.getElementById('in-ks'),
+    m: document.getElementById('in-m'),
+    mu: document.getElementById('in-mu'),
+    pred: document.getElementById('sel-prediction'),
+    verdict: document.getElementById('verdict-banner'),
+    reflection: document.getElementById('reflection-box'),
+    modalRules: document.getElementById('modal-rules'),
+    modalNotes: document.getElementById('modal-notes')
+};
+const ctx = els.canvas.getContext('2d');
+
+function currentMission() { return MISSIONS[state.missionIdx]; }
+
+function drawRoundedRect(ctx, x, y, w, h, r) {
+    if (typeof ctx.roundRect === 'function') {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+        return;
+    }
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+}
+
+function getMetrics() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = els.canvas.width / dpr;
+    const h = els.canvas.height / dpr;
+    const padL = 22;
+    const padR = 22;
+    const topY = 56;
+    const groundY = h - 40;
+    const worldW = WORLD_MAX_X - WORLD_MIN_X;
+    // Equal x/y scale ensures the circular loop is always a true circle
+    const scale = Math.min((w - padL - padR) / worldW, (groundY - topY) / 14.8);
+    const drawnW = worldW * scale;
+    const originX = (w - drawnW) * 0.5 - WORLD_MIN_X * scale;
+    return { w, h, topY, groundY, scale, originX };
+}
+
+function worldToScreen(xM, yM, m) {
+    return {
+        x: m.originX + xM * m.scale,
+        y: m.groundY - yM * m.scale
+    };
+}
+
+function makeReadySleigh() {
+    const E0 = 0.5 * state.ks * state.x * state.x;
+    return {
+        phase: 'ready',
+        t: 0,
+        springU: 0,
+        xM: -state.x,
+        yM: 0,
+        vx: 0,
+        vy: 0,
+        v: 0,
+        theta: 0,
+        angle: 0,
+        N: state.m * G,
+        Ff: 0,
+        E0,
+        Ee: E0,
+        Ek: 0,
+        Ep: 0,
+        Wf: 0,
+        clearedLoop: false,
+        vTop: null,
+        nTop: null,
+        maxH: 0
+    };
+}
+
+function updateEnergyBars(s) {
+    const E0 = Math.max(1, s.E0);
+    const pct = val => `${Math.max(0, Math.min(100, (val / E0) * 100)).toFixed(1)}%`;
+    document.getElementById('bar-ee').style.width = pct(s.Ee);
+    document.getElementById('bar-ek').style.width = pct(s.Ek);
+    document.getElementById('bar-ep').style.width = pct(s.Ep);
+    document.getElementById('bar-wf').style.width = pct(s.Wf);
+    document.getElementById('bar-val-ee').textContent = `${Math.round(s.Ee)} J`;
+    document.getElementById('bar-val-ek').textContent = `${Math.round(s.Ek)} J`;
+    document.getElementById('bar-val-ep').textContent = `${Math.round(s.Ep)} J`;
+    document.getElementById('bar-val-wf').textContent = `${Math.round(s.Wf)} J`;
+}
+
+function syncUI() {
+    const mis = currentMission();
+    const E0 = 0.5 * state.ks * state.x * state.x;
+    const vMin = Math.sqrt(G * mis.R);
+
+    document.getElementById('disp-x').textContent = `${state.x.toFixed(2)} m`;
+    document.getElementById('disp-ks').innerHTML = `${state.ks} N m<sup>−1</sup>`;
+    document.getElementById('disp-m').textContent = `${state.m} kg`;
+    document.getElementById('disp-mu').textContent = state.mu.toFixed(2);
+    document.getElementById('loop-badge').innerHTML = `Loop <i class="sym">R</i> = ${mis.R.toFixed(1)} m`;
+    document.getElementById('hud-e0').textContent = `${Math.round(E0)} J`;
+    document.getElementById('hud-vmin').innerHTML = `${vMin.toFixed(1)} m s<sup>−1</sup>`;
+    document.getElementById('hud-badge').textContent = mis.name;
+    document.getElementById('hud-score').textContent = String(state.solved.filter(Boolean).length);
+
+    document.querySelectorAll('.mission-btn').forEach((b, idx) => {
+        b.classList.toggle('active', idx === state.missionIdx);
+        const mark = b.querySelector('.mission-mark');
+        if (mark) mark.textContent = state.solved[idx] ? '★' : '○';
+    });
+
+    if (state.sleigh && state.sleigh.phase === 'ready') {
+        state.sleigh = makeReadySleigh();
+        updateEnergyBars(state.sleigh);
+    }
+}
+
+function launchSleigh() {
+    state.sleigh = makeReadySleigh();
+    state.sleigh.phase = 'spring';
+    state.trail = [];
+    state.sparkles = [];
+    document.getElementById('hud-vtop').textContent = '—';
+    document.getElementById('hud-ntop').textContent = '—';
+    els.verdict.classList.add('hidden');
+}
+
+function spawnSparkles(xM, yM, ok) {
+    const colors = ok ? ['#34d399', '#fbbf24', '#38bdf8', '#f43f5e'] : ['#f43f5e', '#94a3b8'];
+    state.sparkles = Array.from({ length: ok ? 30 : 14 }, () => {
+        const ang = -Math.PI * Math.random();
+        const spd = 4 + Math.random() * 12;
+        return {
+            xM, yM: Math.max(0.4, yM),
+            vx: Math.cos(ang) * spd,
+            vy: -Math.sin(ang) * spd,
+            life: 1.0,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            r: 2.0 + Math.random() * 2.5
+        };
+    });
+}
+
+function evaluateHypothesis(s, outcome, dStop) {
+    const mis = currentMission();
+    const choice = els.pred.value;
+    const E_min = 2.5 * state.m * G * mis.R;
+    const dMin = (2.5 * mis.R) / state.mu;
+
+    if (choice === 'loop-crit') {
+        els.reflection.innerHTML = `<b>Hypothesis checked:</b> Loop threshold is 2.5<i class="sym">mgR</i> = ${Math.round(E_min)} J (not 2<i class="sym">mgR</i> = ${Math.round(2 * state.m * G * mis.R)} J) because <i class="sym">v</i><sub>top</sub> ≥ √(<i class="sym">gR</i>) needs extra ½<i class="sym">mgR</i> kinetic energy. Your <i class="sym">E</i><sub>0</sub> was ${Math.round(s.E0)} J.`;
+    } else if (choice === 'mass-stop') {
+        els.reflection.innerHTML = `<b>Hypothesis checked:</b> Since <span class="math"><i>d</i><sub>stop</sub> = <i>E</i><sub>0</sub> / (<i>μmg</i>)</span>, larger <i class="sym">m</i> increases friction force <i class="sym">μmg</i> and shortens stopping distance for the same spring energy.`;
+    } else if (choice === 'min-stop') {
+        els.reflection.innerHTML = `<b>Hypothesis checked:</b> Minimum stopping distance to also clear this loop is <span class="math"><i>d</i><sub>min</sub> = 2.5<i>R</i> / <i>μ</i></span> = ${dMin.toFixed(1)} m (Target: ${(mis.targetD - mis.targetW * 0.5).toFixed(1)}–${(mis.targetD + mis.targetW * 0.5).toFixed(1)} m).`;
+    } else {
+        els.reflection.innerHTML = mis.hint;
+    }
+}
+
+function finishRun(s, outcome, msg, bannerClass, dStop) {
+    s.phase = 'done';
+    els.verdict.classList.remove('hidden');
+    els.verdict.className = 'absolute bottom-3 left-1/2 -translate-x-1/2 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold shadow-xl border whitespace-nowrap ' + bannerClass;
+    els.verdict.innerHTML = msg;
+    if (outcome === 'win') {
+        state.solved[state.missionIdx] = true;
+        music.playSuccessChime();
+    }
+    spawnSparkles(s.xM, s.yM, outcome === 'win');
+    evaluateHypothesis(s, outcome, dStop);
+    syncUI();
+}
+
+function stepPhysics(dt) {
+    // Update sparkles
+    for (let i = state.sparkles.length - 1; i >= 0; i--) {
+        const sp = state.sparkles[i];
+        sp.xM += sp.vx * dt;
+        sp.yM += sp.vy * dt;
+        sp.vy -= 14 * dt;
+        sp.life -= dt * 1.1;
+        if (sp.life <= 0) state.sparkles.splice(i, 1);
+    }
+
+    const s = state.sleigh;
+    if (!s || s.phase === 'ready' || s.phase === 'done') return;
+
+    const mis = currentMission();
+    const R = mis.R;
+    const m = state.m;
+
+    if (s.phase === 'spring') {
+        const springDur = 0.22;
+        s.springU = Math.min(1, s.springU + dt / springDur);
+        const xRem = state.x * Math.cos(0.5 * Math.PI * s.springU);
+        s.xM = -xRem;
+        s.yM = 0;
+        s.Ee = 0.5 * state.ks * xRem * xRem;
+        s.Ek = Math.max(0, s.E0 - s.Ee);
+        s.Ep = 0;
+        s.Wf = 0;
+        s.v = Math.sqrt((2 * s.Ek) / m);
+        s.vx = s.v;
+        s.vy = 0;
+        s.N = m * G;
+        s.Ff = 0;
+        if (s.springU >= 1) {
+            s.xM = 0;
+            s.Ee = 0;
+            s.Ek = s.E0;
+            s.v = Math.sqrt((2 * s.E0) / m);
+            s.vx = s.v;
+            s.phase = 'approach';
+        }
+        updateEnergyBars(s);
+        return;
+    }
+
+    const sub = 12;
+    const hStep = dt / sub;
+
+    for (let i = 0; i < sub; i++) {
+        if (s.phase === 'approach') {
+            s.xM += s.v * hStep;
+            s.yM = 0;
+            s.angle = 0;
+            s.N = m * G;
+            s.Ff = 0;
+            s.Ek = 0.5 * m * s.v * s.v;
+            s.Ep = 0;
+            if (s.xM >= APPROACH_M) {
+                const over = s.xM - APPROACH_M;
+                s.phase = 'loop';
+                s.theta = over / R;
+            }
+        } else if (s.phase === 'loop') {
+            const prevTheta = s.theta;
+            // RK2 for smooth vertical circular motion on frictionless loop
+            const dTh1 = s.v / R;
+            const dV1 = -G * Math.sin(s.theta);
+            const midTh = s.theta + 0.5 * dTh1 * hStep;
+            const midV = s.v + 0.5 * dV1 * hStep;
+            const dTh2 = midV / R;
+            const dV2 = -G * Math.sin(midTh);
+
+            s.theta += dTh2 * hStep;
+            s.v += dV2 * hStep;
+
+            s.xM = APPROACH_M + R * Math.sin(s.theta);
+            s.yM = R * (1 - Math.cos(s.theta));
+            s.angle = s.theta;
+            s.maxH = Math.max(s.maxH, s.yM);
+
+            s.Ep = m * G * s.yM;
+            s.Ek = Math.max(0, s.E0 - s.Ep);
+            const vMag = Math.sqrt((2 * s.Ek) / m);
+            s.v = s.v >= 0 ? vMag : -vMag;
+            s.N = m * ((s.v * s.v) / R + G * Math.cos(s.theta));
+            s.Ff = 0;
+
+            // Record apex reading as sleigh crosses theta = pi
+            if (prevTheta < Math.PI && s.theta >= Math.PI && s.v > 0) {
+                const vAtTop = Math.sqrt(Math.max(0, (2 * s.E0) / m - 4 * G * R));
+                const nAtTop = m * ((vAtTop * vAtTop) / R - G);
+                s.vTop = vAtTop;
+                s.nTop = nAtTop;
+                document.getElementById('hud-vtop').innerHTML = `${vAtTop.toFixed(1)} m s<sup>−1</sup>`;
+                document.getElementById('hud-ntop').textContent = `${Math.max(0, nAtTop).toFixed(0)} N`;
+            }
+
+            // Detachment in upper half when N <= 0
+            if (s.theta > Math.PI * 0.5 && s.theta < Math.PI * 1.5 && s.N <= 0.01 && s.v > 0) {
+                s.phase = 'fall';
+                s.N = 0;
+                s.vx = s.v * Math.cos(s.theta);
+                s.vy = s.v * Math.sin(s.theta);
+                s.spin = 2.6;
+                document.getElementById('hud-vtop').innerHTML = 'Detached!';
+                document.getElementById('hud-ntop').textContent = '0 N';
+                break;
+            }
+
+            // Stalled in lower half (E0 < mgR) and slid back to bottom
+            if (s.theta <= 0 && s.v < 0) {
+                s.theta = 0;
+                s.xM = APPROACH_M;
+                s.yM = 0;
+                s.angle = 0;
+                s.v = 0;
+                s.Ek = 0;
+                s.Ep = 0;
+                s.Wf = s.E0;
+                finishRun(
+                    s, 'stall',
+                    `Stalled at <i class="sym">h</i> = ${s.maxH.toFixed(1)} m — need more spring energy to climb the loop!`,
+                    'bg-[#102138] text-amber-200 border-amber-400/60',
+                    0
+                );
+                break;
+            }
+
+            // Cleared full loop!
+            if (s.theta >= Math.PI * 2) {
+                const over = (s.theta - Math.PI * 2) * R;
+                s.phase = 'runway';
+                s.clearedLoop = true;
+                s.xM = APPROACH_M + over;
+                s.yM = 0;
+                s.angle = 0;
+                s.v = Math.sqrt((2 * s.E0) / m);
+                s.vx = s.v;
+                s.vy = 0;
+            }
+        } else if (s.phase === 'fall') {
+            s.vy -= G * hStep;
+            s.xM += s.vx * hStep;
+            s.yM += s.vy * hStep;
+            s.angle += s.spin * hStep;
+            s.N = 0;
+            s.Ff = 0;
+            s.Ep = Math.max(0, m * G * s.yM);
+            s.Ek = 0.5 * m * (s.vx * s.vx + s.vy * s.vy);
+            if (s.yM <= 0) {
+                s.yM = 0;
+                s.angle = 0;
+                s.Ep = 0;
+                s.Ek = 0;
+                s.Wf = s.E0;
+                finishRun(
+                    s, 'detach',
+                    `Lost contact (<i class="sym">N</i> = 0) in the loop! Raise <i class="sym">x</i> or <i class="sym">k</i><sub>s</sub> so <i class="sym">E</i><sub>0</sub> ≥ 2.5<i class="sym">mgR</i>.`,
+                    'bg-[#2b1020] text-rose-200 border-rose-400/70',
+                    0
+                );
+                break;
+            }
+        } else if (s.phase === 'runway') {
+            const decel = state.mu * G;
+            const prevV = s.v;
+            const nextV = prevV - decel * hStep;
+            s.N = m * G;
+            s.Ff = state.mu * m * G;
+            s.Ep = 0;
+
+            if (nextV <= 0) {
+                // Exact stopping position interpolation
+                const extraD = (prevV * prevV) / (2 * decel);
+                s.xM += extraD;
+                s.v = 0;
+                s.vx = 0;
+                s.Ek = 0;
+                s.Wf = s.E0;
+                const dStop = s.xM - APPROACH_M;
+                const err = dStop - mis.targetD;
+                const inZone = Math.abs(err) <= mis.targetW * 0.5;
+                if (inZone) {
+                    finishRun(
+                        s, 'win',
+                        `★ Delivered! Cleared loop &amp; stopped inside Target Zone (<i class="sym">d</i> = ${dStop.toFixed(1)} m).`,
+                        'bg-emerald-700 text-white border-emerald-300',
+                        dStop
+                    );
+                } else {
+                    const dir = err < 0 ? 'short of' : 'past';
+                    finishRun(
+                        s, 'miss',
+                        `Cleared loop, but stopped ${Math.abs(err).toFixed(1)} m ${dir} Target Zone (<i class="sym">d</i> = ${dStop.toFixed(1)} m).`,
+                        'bg-[#102138] text-amber-200 border-amber-400/60',
+                        dStop
+                    );
+                }
+                break;
+            }
+
+            s.xM += 0.5 * (prevV + nextV) * hStep;
+            s.v = nextV;
+            s.vx = nextV;
+            const dRun = Math.max(0, s.xM - APPROACH_M);
+            s.Wf = Math.min(s.E0, state.mu * m * G * dRun);
+            s.Ek = Math.max(0, s.E0 - s.Wf);
+
+            if (dRun >= RUNWAY_MAX_M) {
+                s.xM = APPROACH_M + RUNWAY_MAX_M;
+                s.v = 0;
+                s.Ek = 0;
+                s.Wf = s.E0;
+                finishRun(
+                    s, 'overshoot',
+                    `Overshot into the snowbank at 40 m! Raise snow friction <i class="sym">μ</i> or reduce <i class="sym">x</i>.`,
+                    'bg-[#2b1020] text-rose-200 border-rose-400/70',
+                    RUNWAY_MAX_M
+                );
+                break;
+            }
+        }
+    }
+
+    const lastPt = state.trail[state.trail.length - 1];
+    if (!lastPt || Math.hypot(s.xM - lastPt.xM, s.yM - lastPt.yM) > 0.35) {
+        state.trail.push({ xM: s.xM, yM: s.yM, phase: s.phase });
+    }
+    updateEnergyBars(s);
+}
+
+function drawArrow(x1, y1, dx, dy, color, label) {
+    const len = Math.hypot(dx, dy);
+    if (len < 6) return;
+    const x2 = x1 + dx, y2 = y1 + dy;
+    const ang = Math.atan2(dy, dx);
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    const hl = 8;
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - hl * Math.cos(ang - 0.42), y2 - hl * Math.sin(ang - 0.42));
+    ctx.lineTo(x2 - hl * Math.cos(ang + 0.42), y2 - hl * Math.sin(ang + 0.42));
+    ctx.closePath();
+    ctx.fill();
+
+    if (label) {
+        ctx.font = 'bold 10px "IBM Plex Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, x2 + Math.cos(ang) * 11, y2 + Math.sin(ang) * 11);
+    }
+    ctx.restore();
+}
+
+function resizeCanvas() {
+    const r = els.canvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    els.canvas.width = Math.max(1, Math.round(r.width * dpr));
+    els.canvas.height = Math.max(1, Math.round(r.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function drawScene(now, dt) {
+    const m = getMetrics();
+    const { w, h, topY, groundY, scale } = m;
+    const mis = currentMission();
+    const R = mis.R;
+    const tSec = now * 0.001;
+
+    // 1. Midnight twilight sky
+    const sky = ctx.createLinearGradient(0, 0, 0, groundY);
+    sky.addColorStop(0, '#050d1c');
+    sky.addColorStop(0.55, '#0c213b');
+    sky.addColorStop(1, '#143350');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
+    // 2. Shimmering Aurora Borealis ribbons
+    ctx.save();
+    for (let r = 0; r < 2; r++) {
+        const grad = ctx.createLinearGradient(0, 20, w, groundY * 0.55);
+        grad.addColorStop(0, 'rgba(16, 185, 129, 0)');
+        grad.addColorStop(0.35, r === 0 ? 'rgba(52, 211, 153, 0.14)' : 'rgba(56, 189, 248, 0.11)');
+        grad.addColorStop(0.7, r === 0 ? 'rgba(45, 212, 191, 0.12)' : 'rgba(167, 139, 250, 0.09)');
+        grad.addColorStop(1, 'rgba(16, 185, 129, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(0, 45 + r * 24);
+        for (let x = 0; x <= w; x += 28) {
+            const wave = Math.sin(x * 0.009 + tSec * (0.6 + r * 0.25) + r * 2) * 18;
+            ctx.lineTo(x, 62 + r * 26 + wave);
+        }
+        ctx.lineTo(w, 0);
+        ctx.lineTo(0, 0);
+        ctx.closePath();
+        ctx.fill();
+    }
+    ctx.restore();
+
+    // 3. Twinkling stars
+    state.stars.forEach(st => {
+        const alpha = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(tSec * 2.2 + st.phase));
+        ctx.fillStyle = `rgba(241, 245, 249, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(st.x * w, st.y * groundY, st.r, 0, Math.PI * 2);
+        ctx.fill();
+    });
+
+    // 4. Falling snow
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+    state.snow.forEach(sn => {
+        sn.y += sn.v * dt * 1.9;
+        sn.x += Math.sin(tSec + sn.y * 8) * 0.004 * dt;
+        if (sn.y > 1) { sn.y = 0; sn.x = Math.random(); }
+        ctx.beginPath();
+        ctx.arc(sn.x * w, sn.y * groundY, sn.r, 0, Math.PI * 2);
+        ctx.fill();
+    });
+
+    // 5. Target Zone Beacon Corridor on Snowy Runway
+    const zMinM = mis.targetD - mis.targetW * 0.5;
+    const zMaxM = mis.targetD + mis.targetW * 0.5;
+    const zL = worldToScreen(APPROACH_M + zMinM, 0, m).x;
+    const zR = worldToScreen(APPROACH_M + zMaxM, 0, m).x;
+    const zCenter = (zL + zR) * 0.5;
+    const zW = zR - zL;
+    const pulse = 0.75 + 0.25 * Math.sin(tSec * 4.2);
+
+    ctx.save();
+    const zGrad = ctx.createLinearGradient(0, topY + 24, 0, groundY);
+    zGrad.addColorStop(0, 'rgba(52, 211, 153, 0.02)');
+    zGrad.addColorStop(0.55, `rgba(52, 211, 153, ${0.14 * pulse})`);
+    zGrad.addColorStop(1, `rgba(16, 185, 129, ${0.30 * pulse})`);
+    ctx.fillStyle = zGrad;
+    ctx.fillRect(zL, topY + 24, zW, groundY - (topY + 24));
+
+    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = 'rgba(52, 211, 153, 0.72)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(zL, topY + 28); ctx.lineTo(zL, groundY);
+    ctx.moveTo(zR, topY + 28); ctx.lineTo(zR, groundY);
+    ctx.stroke();
+    ctx.restore();
+
+    // 6. Ground base: Frictionless Ice Rail vs Snowy Braking Runway
+    const iceStart = worldToScreen(SPRING_ANCHOR_X, 0, m);
+    const loopBase = worldToScreen(APPROACH_M, 0, m);
+    const runwayEnd = worldToScreen(APPROACH_M + RUNWAY_MAX_M, 0, m);
+
+    ctx.fillStyle = '#0d1f36';
+    ctx.fillRect(0, groundY, w, h - groundY);
+
+    // Frictionless ice track (left)
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(iceStart.x, groundY);
+    ctx.lineTo(loopBase.x, groundY);
+    ctx.stroke();
+
+    // Snowy friction runway (right)
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(loopBase.x, groundY);
+    ctx.lineTo(runwayEnd.x, groundY);
+    ctx.stroke();
+
+    // Snowbank buffer at d = 40 m
+    ctx.save();
+    ctx.fillStyle = '#cbd5e1';
+    ctx.beginPath();
+    ctx.arc(runwayEnd.x + 6, groundY, 16, Math.PI, 0);
+    ctx.fill();
+    ctx.fillStyle = '#f43f5e';
+    ctx.fillRect(runwayEnd.x - 1, groundY - 22, 4, 22);
+    ctx.restore();
+
+    // Runway distance ticks (0 m .. 40 m after loop)
+    ctx.save();
+    ctx.fillStyle = '#93b0cf';
+    ctx.strokeStyle = '#33557d';
+    ctx.font = '600 10px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'center';
+    for (let dm = 0; dm <= RUNWAY_MAX_M; dm += 10) {
+        const pt = worldToScreen(APPROACH_M + dm, 0, m);
+        ctx.beginPath(); ctx.moveTo(pt.x, groundY + 3); ctx.lineTo(pt.x, groundY + 9); ctx.stroke();
+        ctx.fillText(`${dm} m`, pt.x, groundY + 21);
+    }
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = '700 9.5px "IBM Plex Mono", monospace';
+    ctx.fillText('ICE (μ=0)', (iceStart.x + loopBase.x) * 0.5, groundY + 20);
+    ctx.restore();
+
+    // 7. Festive Wreath Circular Loop
+    const loopCenter = worldToScreen(APPROACH_M, R, m);
+    const loopRpx = R * scale;
+
+    ctx.save();
+    // Outer pine wreath ring
+    ctx.strokeStyle = '#15803d';
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.arc(loopCenter.x, loopCenter.y, loopRpx, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Inner ice rail
+    ctx.strokeStyle = '#7dd3fc';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(loopCenter.x, loopCenter.y, loopRpx, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Twinkling festive fairy bulbs around the wreath loop
+    const bulbCols = ['#fbbf24', '#f43f5e', '#34d399', '#38bdf8'];
+    for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2;
+        const bx = loopCenter.x + Math.cos(a) * (loopRpx + 6);
+        const by = loopCenter.y + Math.sin(a) * (loopRpx + 6);
+        const col = bulbCols[i % bulbCols.length];
+        const glow = 0.55 + 0.45 * Math.sin(tSec * 4 + i);
+        ctx.fillStyle = col;
+        ctx.globalAlpha = glow;
+        ctx.beginPath();
+        ctx.arc(bx, by, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Loop radius guide label
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = 'rgba(147, 176, 207, 0.45)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(loopCenter.x, loopCenter.y);
+    ctx.lineTo(loopCenter.x + loopRpx * 0.72, loopCenter.y - loopRpx * 0.69);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '700 10px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(`R = ${R.toFixed(1)} m`, loopCenter.x, loopCenter.y + 4);
+    ctx.restore();
+
+    // 8. High-Contrast Target Zone Ground Pad, Beacons & Pill Badge
+    ctx.save();
+    ctx.fillStyle = '#10b981';
+    ctx.shadowColor = 'rgba(16, 185, 129, 0.7)';
+    ctx.shadowBlur = 10 * pulse;
+    drawRoundedRect(ctx, zL, groundY - 4, zW, 8, 4);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = '#d1fae5';
+    ctx.lineWidth = 1.4;
+    drawRoundedRect(ctx, zL, groundY - 4, zW, 8, 4);
+    ctx.stroke();
+
+    [zL, zR].forEach(bx => {
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(bx, groundY + 4);
+        ctx.lineTo(bx, groundY - 18);
+        ctx.stroke();
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(bx, groundY - 19, 3.8, 0, Math.PI * 2);
+        ctx.fill();
+    });
+
+    // Festive Christmas tree landmark inside target zone
+    ctx.fillStyle = '#059669';
+    ctx.beginPath();
+    ctx.moveTo(zCenter, groundY - 38);
+    ctx.lineTo(zCenter - 13, groundY - 10);
+    ctx.lineTo(zCenter + 13, groundY - 10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath();
+    ctx.arc(zCenter, groundY - 40, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Pill badge
+    const badgeText = `TARGET ZONE · ${zMinM.toFixed(0)}–${zMaxM.toFixed(0)} m`;
+    ctx.font = '700 10px "IBM Plex Mono", monospace';
+    const bW = ctx.measureText(badgeText).width + 16;
+    const bH = 20;
+    const bX = Math.max(12, Math.min(w - bW - 12, zCenter - bW * 0.5));
+    const bY = groundY - 68;
+    ctx.fillStyle = '#065f46';
+    drawRoundedRect(ctx, bX, bY, bW, bH, 10);
+    ctx.fill();
+    ctx.strokeStyle = '#6ee7b7';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.fillStyle = '#ecfdf5';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(badgeText, bX + bW * 0.5, bY + bH * 0.5 + 0.5);
+    ctx.restore();
+
+    // 9. Candy-Cane Coil Spring Launcher (between SPRING_ANCHOR_X and sleigh/0)
+    const s = state.sleigh || makeReadySleigh();
+    const anchorPt = worldToScreen(SPRING_ANCHOR_X, 0, m);
+    const springEndXM = (s.phase === 'ready' || s.phase === 'spring') ? s.xM : 0;
+    const springEndPt = worldToScreen(springEndXM, 0, m);
+
+    ctx.save();
+    // Anchor wall
+    ctx.fillStyle = '#e11d48';
+    ctx.fillRect(anchorPt.x - 6, groundY - 26, 6, 26);
+
+    // Coils
+    const coils = 8;
+    const spanX = Math.max(10, springEndPt.x - anchorPt.x - 8);
+    ctx.strokeStyle = '#f8fafc';
+    ctx.lineWidth = 3;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(anchorPt.x, groundY - 10);
+    for (let i = 1; i < coils; i++) {
+        const cx = anchorPt.x + (i / coils) * spanX;
+        const cy = groundY - 10 + (i % 2 === 0 ? -7 : 7);
+        ctx.lineTo(cx, cy);
+    }
+    ctx.lineTo(anchorPt.x + spanX, groundY - 10);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#f43f5e';
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    // 10. Sleigh path trail
+    if (state.trail.length > 1) {
+        ctx.save();
+        ctx.lineWidth = 2.6;
+        for (let i = 1; i < state.trail.length; i++) {
+            const p0 = worldToScreen(state.trail[i - 1].xM, state.trail[i - 1].yM, m);
+            const p1 = worldToScreen(state.trail[i].xM, state.trail[i].yM, m);
+            const ph = state.trail[i].phase;
+            ctx.strokeStyle = ph === 'fall' ? 'rgba(244, 63, 94, 0.75)' : (ph === 'runway' ? 'rgba(52, 211, 153, 0.8)' : 'rgba(251, 191, 36, 0.75)');
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y - 6);
+            ctx.lineTo(p1.x, p1.y - 6);
+            ctx.stroke();
+        }
+        ctx.restore();
+    }
+
+    // 11. Santa's Sleigh (rotates along circular loop!)
+    const sp = worldToScreen(s.xM, s.yM, m);
+    ctx.save();
+    ctx.translate(sp.x, sp.y - 6);
+    ctx.rotate(-s.angle);
+
+    // Sleigh body
+    ctx.fillStyle = '#e11d48';
+    drawRoundedRect(ctx, -14, -8, 28, 11, 5);
+    ctx.fill();
+    // Golden runners
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-15, 5);
+    ctx.lineTo(16, 5);
+    ctx.stroke();
+    // Gift sack + Santa cap
+    ctx.fillStyle = '#10b981';
+    ctx.fillRect(-10, -14, 9, 7);
+    ctx.fillStyle = '#fde68a';
+    ctx.beginPath(); ctx.arc(4, -12, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f43f5e';
+    ctx.beginPath();
+    ctx.moveTo(0, -15); ctx.lineTo(8, -15); ctx.lineTo(3, -22);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+
+    // 12. Live Force Vectors (N, mg, Ff)
+    if (state.showVectors && s.phase !== 'ready') {
+        const fScale = 34 / (state.m * G); // mg arrow is 34 px long
+        // Weight mg (always down)
+        drawArrow(sp.x, sp.y - 6, 0, state.m * G * fScale, '#fbbf24', 'mg');
+
+        // Normal force N (perpendicular inward during loop, upward on flat)
+        if (s.N > 0.5) {
+            const nx = -Math.sin(s.angle);
+            const ny = -Math.cos(s.angle); // screen Y is down, so -cos(0) = -1 (upward!)
+            const nLen = Math.min(68, s.N * fScale);
+            drawArrow(sp.x, sp.y - 6, nx * nLen, ny * nLen, '#38bdf8', 'N');
+        }
+
+        // Friction Ff (leftward on runway)
+        if (s.Ff > 0.5 && s.v > 0.1) {
+            const ffLen = Math.min(54, s.Ff * fScale);
+            drawArrow(sp.x, sp.y - 6, -ffLen, 0, '#f43f5e', 'Ff');
+        }
+    }
+
+    // 13. Sparkles
+    state.sparkles.forEach(pk => {
+        const pt = worldToScreen(pk.xM, Math.max(0, pk.yM), m);
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, pk.life);
+        ctx.fillStyle = pk.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pk.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    });
+}
+
+function applyMission(idx) {
+    state.missionIdx = idx;
+    const mis = currentMission();
+    state.ks = mis.ks;
+    state.x = mis.x;
+    state.m = mis.m;
+    state.mu = mis.mu;
+    els.ks.value = mis.ks;
+    els.x.value = mis.x;
+    els.m.value = mis.m;
+    els.mu.value = mis.mu;
+
+    state.sleigh = makeReadySleigh();
+    state.trail = [];
+    state.sparkles = [];
+    document.getElementById('hud-vtop').textContent = '—';
+    document.getElementById('hud-ntop').textContent = '—';
+    els.verdict.classList.add('hidden');
+    els.reflection.innerHTML = mis.hint;
+    syncUI();
+    updateEnergyBars(state.sleigh);
+}
+
+function setModal(modalEl, open) {
+    modalEl.classList.toggle('opacity-0', !open);
+    modalEl.classList.toggle('pointer-events-none', !open);
+    const card = modalEl.querySelector('.modal-card');
+    card.classList.toggle('scale-95', !open);
+    card.classList.toggle('opacity-0', !open);
+}
+
+function bindEvents() {
+    window.addEventListener('resize', resizeCanvas);
+    document.getElementById('btn-music').addEventListener('click', () => music.toggle());
+    document.getElementById('btn-vectors').addEventListener('click', e => {
+        state.showVectors = !state.showVectors;
+        e.target.textContent = `Force Vectors: ${state.showVectors ? 'ON' : 'OFF'}`;
+    });
+    document.querySelectorAll('.mission-btn').forEach(btn => {
+        btn.addEventListener('click', () => applyMission(Number(btn.dataset.mission)));
+    });
+    [['x', els.x], ['ks', els.ks], ['m', els.m], ['mu', els.mu]].forEach(([prop, el]) => {
+        el.addEventListener('input', e => {
+            state[prop] = Number(e.target.value);
+            if (!state.sleigh || state.sleigh.phase === 'done' || state.sleigh.phase === 'ready') {
+                state.sleigh = makeReadySleigh();
+                state.trail = [];
+                els.verdict.classList.add('hidden');
+            }
+            syncUI();
+        });
+    });
+
+    document.getElementById('btn-launch').addEventListener('click', launchSleigh);
+    document.getElementById('btn-clear').addEventListener('click', () => {
+        state.sleigh = makeReadySleigh();
+        state.trail = [];
+        state.sparkles = [];
+        document.getElementById('hud-vtop').textContent = '—';
+        document.getElementById('hud-ntop').textContent = '—';
+        els.verdict.classList.add('hidden');
+        updateEnergyBars(state.sleigh);
+    });
+    document.getElementById('btn-reset').addEventListener('click', () => {
+        state.solved = [false, false, false];
+        els.pred.value = 'none';
+        applyMission(0);
+    });
+
+    document.getElementById('btn-rules').addEventListener('click', () => {
+        setModal(els.modalNotes, false);
+        setModal(els.modalRules, true);
+    });
+    document.getElementById('close-rules').addEventListener('click', () => setModal(els.modalRules, false));
+    document.getElementById('ok-rules').addEventListener('click', () => setModal(els.modalRules, false));
+    els.modalRules.addEventListener('click', e => { if (e.target === els.modalRules) setModal(els.modalRules, false); });
+
+    document.getElementById('btn-notes').addEventListener('click', () => {
+        setModal(els.modalRules, false);
+        setModal(els.modalNotes, true);
+    });
+    document.getElementById('close-notes').addEventListener('click', () => setModal(els.modalNotes, false));
+    document.getElementById('ok-notes').addEventListener('click', () => setModal(els.modalNotes, false));
+    els.modalNotes.addEventListener('click', e => { if (e.target === els.modalNotes) setModal(els.modalNotes, false); });
+
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+            setModal(els.modalRules, false);
+            setModal(els.modalNotes, false);
+        }
+    });
+}
+
+let prev = 0;
+function loop(ts) {
+    if (!prev) prev = ts;
+    const dt = Math.min(0.035, (ts - prev) / 1000);
+    prev = ts;
+    stepPhysics(dt);
+    drawScene(ts, dt);
+    requestAnimationFrame(loop);
+}
+
+bindEvents();
+resizeCanvas();
+applyMission(0);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
